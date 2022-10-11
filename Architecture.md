@@ -1,7 +1,7 @@
 At a large scale an architecture like this may be needed:
 ```mermaid
 flowchart LR
-  MySQL -->|Binary Log| Debezium --> Kafka
+  MySQL -->|Binary Log| Debezium -->|unenriched msg| Kafka
     Kafka --> Service1
     Kafka --> Service2
     Kafka --> Service3
@@ -14,7 +14,7 @@ Working directly in the application allows easy reuse of existing code to enrich
 ```mermaid
 flowchart LR
   MySQL -->|Binary Log| EventReader
-    EventReader --> Kafka
+    EventReader -->|enriched msg| Kafka
     EventReader --> Elasticsearch
     EventReader --> Jobs
     EventReader --> ...
