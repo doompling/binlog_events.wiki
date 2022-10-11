@@ -9,7 +9,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   MySQL -->|Binary Log| EventReader
-    EventReader --> Kafka --> DIL
+    EventReader --> Kafka
     EventReader --> Elasticsearch
     EventReader --> Jobs
     EventReader --> ...
