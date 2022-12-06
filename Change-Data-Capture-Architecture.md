@@ -9,13 +9,13 @@ sequenceDiagram
     App->>AppDB: Persist record
     AppDB-->App: Success
 
-    loop
+    loop Transaction
         BinlogReader->>AppDB: Poll for transaction start
         AppDB-->BinlogReader: Return changes for transaction
         BinlogReader->>BinlogReaderDB: Write changes for transaction
         BinlogReaderDB-->BinlogReader: Success
 
-        loop
+        loop Row
             BinlogReader->>BinlogReaderApp: Send changes for each row in the transaction
             BinlogReaderApp->>BinlogReaderDB: Query related data
             BinlogReaderDB-->BinlogReaderApp: Success
