@@ -17,6 +17,9 @@ sequenceDiagram
 
         loop
             BinlogReader->>BinlogReaderApp: Send changes for each row in the transaction
+            BinlogReaderApp->>BinlogReaderDB: Query related data
+            BinlogReaderDB-->BinlogReaderApp: Success
+            BinlogReaderApp-->BinlogReader: Done
         end
     end
 
