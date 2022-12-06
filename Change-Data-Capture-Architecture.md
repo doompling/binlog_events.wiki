@@ -1,3 +1,5 @@
+The goal of this gem is to facilitate simple, reliable, and cost effective Change Data Capture (CDC) for Rails applications.
+
 ```mermaid
 sequenceDiagram
     participant AppDB
@@ -25,26 +27,21 @@ sequenceDiagram
             BinlogReaderApp-->BinlogReader: 
         end
     end
-
-    Note right of BinlogReaderApp: Business logic takes over <br/>to react to the change
 ```
 
 Participants:
-  - `App`: Your application
   - `AppDB`: Your application's database
   - `BinlogReader`: This gem's binlog reader
   - `BinlogReaderDB`: A dedicated database to store the binlog reader's state
   - `BinlogReaderApp`: A dedicated deployment of your application that is pointed at the `BinlogReaderDB` instead of `AppDB`
+  - `Kafka`: As an example, this could be anything
+
+This diagram describes a stripped down Change Data Capture (CDC) pipeline. Compared to solutions like Debezium, performance is sacrificed for simplicity and cost savings.
+
+
+
+This gem provides a light-weight binlog reader that is embedded directly into a Rails application. 
 
 A lightweight MySQL binary log reader is embedded into the application which is deployed as an "EventReader". This instance of the application follows the binlog and responds to `create`, `update`, and `delete` changes by running callbacks defined in the application for this purpose.
 
 Working directly in the application allows easy reuse of existing code to enrich events before writing to a system like Kafka or Elasticsearch.
-
-```mermaid
-flowchart LR
-  MySQL -->|Binary Log| EventReader
-    EventReader -->|enriched msg| Kafka
-    EventReader --> Elasticsearch
-    EventReader --> Jobs
-    EventReader --> ...
-```
