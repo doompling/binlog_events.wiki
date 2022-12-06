@@ -1,15 +1,36 @@
-At a large scale an architecture like this may be needed:
 ```mermaid
-flowchart LR
-  MySQL -->|Binary Log| Debezium -->|unenriched msg| Kafka
-    Kafka --> Service1
-    Kafka --> Service2
-    Kafka --> Service3
+sequenceDiagram
+    participant App
+    participant AppDB
+    participant BinlogReader
+    participant BinlogReaderDB
+    participant BinlogReaderApp
+
+    App->>AppDB: Persist record
+    AppDB-->App: Success
+
+    loop
+        BinlogReader->>AppDB: Poll for transaction start
+        AppDB-->BinlogReader: Return changes for transaction
+        BinlogReader->>BinlogReaderDB: Write changes for transaction
+        BinlogReaderDB-->BinlogReader: Success
+
+        loop
+            BinlogReader->>BinlogReaderApp: Send changes for each row in the transaction
+        end
+    end
+
+    Note right of BinlogReaderApp: Business logic takes over <br/>to react to the change
 ```
 
-Normally it would include sharding which feeds multiple binary logs into Kafka.
+Participants:
+  - `App`: Your application
+  - `AppDB`: Your application's database
+  - `BinlogReader`: This gem's binlog reader
+  - `BinlogReaderDB`: A dedicated database to store the binlog reader's state
+  - `BinlogReaderApp`: A dedicated deployment of your application that is pointed at the `BinlogReaderDB` instead of `AppDB`
 
-That layout is inefficient at a smaller scale when there are no or few services. Instead, a lightweight MySQL binary log reader is embedded into the application which is deployed as an "EventReader". This instance of the application follows the binlog and responds to `create`, `update`, and `delete` changes by running callbacks defined in the application for this purpose.
+A lightweight MySQL binary log reader is embedded into the application which is deployed as an "EventReader". This instance of the application follows the binlog and responds to `create`, `update`, and `delete` changes by running callbacks defined in the application for this purpose.
 
 Working directly in the application allows easy reuse of existing code to enrich events before writing to a system like Kafka or Elasticsearch.
 
