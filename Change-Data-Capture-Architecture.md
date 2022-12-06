@@ -1,25 +1,28 @@
 ```mermaid
 sequenceDiagram
-    participant App
     participant AppDB
     participant BinlogReader
     participant BinlogReaderDB
     participant BinlogReaderApp
+    participant Kafka
 
-    App->>AppDB: Persist record
-    AppDB-->App: Success
-
-    loop Transaction
+    loop
         BinlogReader->>AppDB: Poll for transaction start
-        AppDB-->BinlogReader: Return changes for transaction
+        AppDB-->BinlogReader: 
+        loop
+            BinlogReader->>AppDB: Read rows until transaction end
+            AppDB-->BinlogReader: 
+        end
         BinlogReader->>BinlogReaderDB: Write changes for transaction
-        BinlogReaderDB-->BinlogReader: Success
+        BinlogReaderDB-->BinlogReader: 
 
-        loop Row
+        loop
             BinlogReader->>BinlogReaderApp: Send changes for each row in the transaction
             BinlogReaderApp->>BinlogReaderDB: Query related data
-            BinlogReaderDB-->BinlogReaderApp: Success
-            BinlogReaderApp-->BinlogReader: Done
+            BinlogReaderDB-->BinlogReaderApp: 
+            BinlogReaderApp->>Kafka: Write enriched message
+            Kafka-->BinlogReaderApp: 
+            BinlogReaderApp-->BinlogReader: 
         end
     end
 
