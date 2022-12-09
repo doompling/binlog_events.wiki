@@ -19,15 +19,7 @@ graph LR
 
 # Transform
 
-The scale and complexity of the application will dictate the transform step. The architecture proposed takes advantage of the properties of a Ruby on Rails application to simplify that process.
-
-# Ruby on Rails
-
-
-
-is intended to be cost effective and relatively simple to implement for small to medium enterprise Ruby on Rails applications.
-
-
+The scale and complexity of the application will dictate the transform step. The properties of a monolith web application can be leveraged to simplify that process.
 
 # Binlog Events Gem
 
