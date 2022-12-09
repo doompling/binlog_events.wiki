@@ -1,3 +1,22 @@
+# Change Data Capture (CDC)
+
+CDC in essence is tracking data changes so that action can be taken using the changed data.
+
+Data changes may have multiple sources and ways of tracking changes. A direction is not implied, so tracking can take place by pushing a notification or by pulling. For example, Amazon EventBridge will push an HTTP request while a database could be tracked by watching the binary log.
+
+A transformer consumes these event sources. It contains the business rules to transform and write the given event to the various data sinks, such as secondary datastores.
+
+```mermaid
+graph LR
+    db1[(Databases)] --> Transform
+    cl1{{Amazon EventBridge}} --> Transform
+    cl2{{Other Cloud Services}} --> Transform
+    Transform --> db2>Cache Invalidation]
+    Transform --> db3[(Elasticsearch)]
+    Transform --> db4[(Data Warehouse)]
+    Transform --> db5{{Event Bus}}
+```
+
 The goal of this gem is to facilitate simple, reliable, and cost effective Change Data Capture (CDC) for Rails applications. Benefits are found over traditional solutions, like Debezium, by removing the need for Kafka as an intermediary.
 
 The following diagram shows a basic CDC pipeline.
