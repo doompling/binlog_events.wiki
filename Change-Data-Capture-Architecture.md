@@ -2,20 +2,36 @@
 
 CDC in essence is tracking data changes so that action can be taken using the changed data.
 
-Data changes may have multiple sources and ways of tracking changes. A direction is not implied, so tracking can take place by pushing a notification or by pulling. For example, Amazon EventBridge will push an HTTP request while a database could be tracked by watching the binary log.
+Data changes may have multiple sources and ways of tracking changes. A direction is not implied, so tracking can take place by pushing a notification or by pulling. For example, Amazon EventBridge will send an HTTP request while a database could be tracked by watching a binary log.
 
 A transformer consumes these event sources. It contains the business rules to transform and write the given event to the various data sinks, such as secondary datastores.
 
 ```mermaid
 graph LR
     db1[(Databases)] --> Transform
-    cl1{{Amazon EventBridge}} --> Transform
+    cl0{{Amazon S3}} --> cl1{{Amazon EventBridge}} --> Transform
     cl2{{Other Cloud Services}} --> Transform
     Transform --> db2>Cache Invalidation]
     Transform --> db3[(Elasticsearch)]
     Transform --> db4[(Data Warehouse)]
     Transform --> db5{{Event Bus}}
 ```
+
+# Transform
+
+The scale and complexity of the application will dictate the transform step. The architecture proposed takes advantage of the properties of a Ruby on Rails application to simplify that process.
+
+# Ruby on Rails
+
+
+
+is intended to be cost effective and relatively simple to implement for small to medium enterprise Ruby on Rails applications.
+
+
+
+# Binlog Events Gem
+
+This gem solves `Databases` -> `Transform` for Rails applications.       facilitates a simple, but reliable, interface for Rails applications to 
 
 The goal of this gem is to facilitate simple, reliable, and cost effective Change Data Capture (CDC) for Rails applications. Benefits are found over traditional solutions, like Debezium, by removing the need for Kafka as an intermediary.
 
