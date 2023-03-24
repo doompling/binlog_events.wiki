@@ -1,3 +1,19 @@
+```mermaid
+flowchart LR
+    subgraph Loop
+        A[App1] -- Change --> B[Database]
+        App2 -- Change --> B
+        App3 -- Change --> B
+        B -- Write to Kafka --> C[Binlog Reader]
+        C -- Read --> D[Consumer]
+        D -- Run business logic --> E[End]
+    end
+
+```
+
+
+
+
 # Change Data Capture (CDC)
 
 CDC in essence is tracking data changes so that action can be taken using the changed data.
