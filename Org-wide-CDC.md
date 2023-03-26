@@ -1,14 +1,22 @@
 ```mermaid
 flowchart LR
-    subgraph Loop
-        A[App1] -- Change --> B[Database]
-        App2 -- Change --> B
-        App3 -- Change --> B
-        B -- Write to Kafka --> C[Binlog Reader]
-        C -- Read --> D[Consumer]
-        D -- Run business logic --> E[End]
-    end
+    App1 --> DB1[Database1]
+    App2 --> DB2[Database2]
 
+    DB1 --> App1BR[App1 Binlog Reader]
+    DB2 --> App2BR[App2 Binlog Reader]
+
+    App1BR --> App1T[App1 Transformer / Events]
+    App2BR --> App2T[App2 Transformer / Events]
+
+    App1T --> KT1[Kafka Topic 1]
+    App2T --> KT1[Kafka Topic 1]
+    App2T --> KT2[Kafka Topic 2]
+    App2T --> KT3[Kafka Topic 3]
+
+    KT1 --> KT1C1[Consumers]
+    KT2 --> KT2C1[Consumers]
+    KT3 --> KT3C1[Consumers]
 ```
 
 
